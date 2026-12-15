@@ -11,7 +11,8 @@ and [earlier release evidence](../specs/002-settings-experience/evidence/).
 
 The [post-archive fixes](../specs/002-settings-experience/evidence/t121-layout-project.md)
 remove 10 duplicate executions and add one layout regression. All 290 distinct cases passed.
-These changes are included in build 18. The earlier build 17 ZIP predates both fixes.
+[Build 18](../specs/002-settings-experience/evidence/v1.5.5-prerelease.md) includes both fixes.
+The public prerelease ZIP passed Gatekeeper and matched the installed bundle after extraction.
 
 ## Canonical validation
 
