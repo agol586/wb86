@@ -59,9 +59,19 @@ final class ReleaseContractTests: XCTestCase {
             XCTAssertTrue(html.contains("id=\"\(section)\""), "missing website section: \(section)")
         }
         XCTAssertTrue(html.contains("跳到正文"))
-        XCTAssertTrue(html.contains("v1.5.4"))
-        XCTAssertTrue(html.contains("releases/tag/v1.5.4"),
-                      "published v1.5.4 website must link to the immutable release")
+        let releases = "https://github.com/agol586/wb86/releases"
+        let zip = "\(releases)/download/v1.5.5/MacWubi-1.5.5-18-arm64.zip"
+        let downloadButtons = html.components(separatedBy: "<a ").dropFirst()
+            .map { $0.components(separatedBy: "</a>")[0] }
+            .filter { $0.contains("header-action") || $0.contains("button-primary") }
+        XCTAssertEqual(downloadButtons.count, 4)
+        for button in downloadButtons {
+            XCTAssertTrue(button.contains("href=\"\(zip)\""))
+            XCTAssertTrue(button.contains("v1.5.5 预发布版"))
+        }
+        XCTAssertTrue(html.contains("href=\"\(zip).sha256\""))
+        XCTAssertTrue(html.contains("href=\"\(releases)/tag/v1.5.5\""))
+        XCTAssertTrue(html.contains("href=\"\(releases)/tag/v1.5.4\""))
         XCTAssertTrue(html.contains("aria-label=\"主导航\""))
         XCTAssertTrue(css.contains("prefers-color-scheme: dark"))
         XCTAssertTrue(css.contains("prefers-reduced-motion: reduce"))
