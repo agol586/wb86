@@ -32,6 +32,43 @@ final class PersonalizationIntegrationTests: XCTestCase {
         XCTAssertEqual(extended.page.items.map(\.text), ["你好", "您好", "𠛈"])
     }
 
+    func testExplicitSyllableBreaksFilterBundledPinyinBeforeSelection() throws {
+        let wb86 = try DictionaryLoader.load(from: XCTUnwrap(
+            Bundle.main.url(forResource: "wb86", withExtension: "bin")))
+        let pinyin = try PinyinDictionaryLoader.load(from: XCTUnwrap(
+            Bundle.main.url(forResource: "pinyin-simp", withExtension: "bin")), wb86Image: wb86)
+        let coordinator = PersonalizationCoordinator(index: DictionaryIndex(image: wb86),
+            pinyinIndex: PinyinDictionaryIndex(image: pinyin), userStore: nil, learningStore: nil)
+        let engine = InputEngine(sequencePolicyQuery: { sequence, page, policy, mode, mixed in
+            try coordinator.page(for: sequence, pageIndex: page, policy: policy, mode: mode,
+                                 mixedPinyinEnabled: mixed, scriptConverter: nil)
+        })
+        var settings = InputSettings.newInstallDefault
+        settings.autoCommitFirstAtFive = true
+        settings.automaticFrequency = true
+        engine.apply(settings: settings)
+        for (raw, expected, excluded) in [("xi'a", "西安", "下"), ("xi'an", "西安", "先"),
+                                          ("fan'gan", "反感", "方案"),
+                                          ("fang'an", "方案", "反感"), ("tian'an'men", "天安门", "天"),
+                                          ("ni'hao", "你好", "你"), ("shen'm", "什么", "神")] {
+            for key in raw {
+                let result = engine.process(key == "'" ? .text("'") : .letter(String(key)))
+                XCTAssertTrue(result.consumed)
+            }
+            XCTAssertEqual(engine.state.composition?.sequence.markedText, raw)
+            let page = try XCTUnwrap(engine.state.composition?.candidates)
+            XCTAssertFalse(page.items.contains { $0.text == excluded })
+            XCTAssertTrue(page.items.allSatisfy { $0.source == .localPinyin })
+            let ordinal = try XCTUnwrap(page.items.first { $0.text == expected }?.ordinal, raw)
+            let result = engine.process(.select(ordinal))
+            XCTAssertEqual(result.clientAction, .commitText(expected))
+            XCTAssertEqual(result.learningDelta?.queryKey.normalizedCode,
+                           raw.replacingOccurrences(of: "'", with: ""))
+        }
+        for key in "xian" { _ = engine.process(.letter(String(key))) }
+        XCTAssertTrue(engine.state.composition?.candidates.items.contains { $0.text == "先" } == true)
+    }
+
     func testBundledPinyinPredictsShenmeFromShenmAndThenUsesExactKey() throws {
         let bundle = Bundle(for: Self.self)
         let wb86URL = try XCTUnwrap(

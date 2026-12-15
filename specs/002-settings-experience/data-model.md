@@ -55,8 +55,8 @@
 
 ## 4. CompositionKeySequence and Route
 
-- `CompositionKeySequence`: 1...32 个归一化 ASCII `a...z`；不保存到磁盘。
-- `wubiCode`: 当长度 1...4 且全部位于 `a...y` 时可构造。
+- `CompositionKeySequence`: 组合原码上限 32 字节，保存归一化字母、显式音节边界与含分隔符的显示串，仅驻留会话内存。
+- `wubiCode`: 当无分隔符、长度 1...4 且全部位于 `a...y` 时可构造。
 - `pinyinState`: `invalid / viablePrefix / exactMatch`，由只读拼音索引给出。
 - `route`: `wubiOnly / pinyinOnly / mixed`，由设置、编码范围和拼音可行性确定。
 

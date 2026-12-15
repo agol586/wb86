@@ -39,6 +39,7 @@ struct PinyinDictionaryHeaderV1: Equatable, Sendable {
     let restartInterval: UInt16
     let totalLength: UInt64
     let sourceIdentifier: UInt64
+    let hasSyllableBoundaries: Bool
 }
 
 struct PinyinBucketRange: Equatable, Sendable {
@@ -46,6 +47,46 @@ struct PinyinBucketRange: Equatable, Sendable {
 
     let start: UInt32
     let end: UInt32
+}
+
+/// Each block holds one 64-key bitmap per possible syllable break. Build it once
+/// during validation and share it with every session using the mapped image.
+struct PinyinBoundaryIndex: Sendable {
+    private var words: [UInt64]
+
+    init(keyCount: Int) {
+        words = Array(repeating: 0, count: ((keyCount + 63) / 64) * UInt32.bitWidth)
+    }
+
+    mutating func add(_ mask: UInt32, forKey key: Int) {
+        var bits = mask
+        let block = (key / 64) * UInt32.bitWidth
+        while bits != 0 {
+            words[block + bits.trailingZeroBitCount] |= 1 << (key % 64)
+            bits &= bits - 1
+        }
+    }
+
+    func nextKey(in range: Range<Int>, requiring mask: UInt32) -> Int? {
+        guard mask != 0 else { return range.first }
+        var base = range.lowerBound / 64 * 64
+        var matches = UInt64.max << (range.lowerBound % 64)
+        while base < range.upperBound {
+            let block = base / 64 * UInt32.bitWidth
+            var bits = mask
+            while bits != 0 && matches != 0 {
+                matches &= words[block + bits.trailingZeroBitCount]
+                bits &= bits - 1
+            }
+            if matches != 0 {
+                let key = base + matches.trailingZeroBitCount
+                return key < range.upperBound ? key : nil
+            }
+            base += 64
+            matches = .max
+        }
+        return nil
+    }
 }
 
 struct PinyinKeyRecordV1: Equatable, Sendable {
@@ -68,6 +109,12 @@ struct PinyinCandidateRecordV1: Equatable, Sendable {
     let textLength: UInt32
     let wubiRecordIndex: UInt32?
     let wubiHint: InputCode?
+    let syllableBoundaries: UInt32
+
+    // Bit n marks the space after n letters. A key has no leading or trailing space.
+    static func validBoundaries(_ mask: UInt32, keyLength: Int) -> Bool {
+        mask & 1 == 0 && mask >> keyLength == 0
+    }
 }
 
 struct PinyinDictionaryCandidate: Equatable, Sendable {
@@ -76,28 +123,33 @@ struct PinyinDictionaryCandidate: Equatable, Sendable {
     let weight: UInt64
     let wubiRecordIndex: UInt32?
     let wubiHint: InputCode?
+    let syllableBoundaries: UInt32
 
     init(text: String, weight: UInt64, wubiRecordIndex: UInt32? = nil,
-         wubiHint: InputCode? = nil) {
+         wubiHint: InputCode? = nil, syllableBoundaries: UInt32 = 0) {
         self.text = text
         self.weight = weight
         self.wubiRecordIndex = wubiRecordIndex
         self.wubiHint = wubiHint
+        self.syllableBoundaries = syllableBoundaries
     }
 
     private init(text: String?, weight: UInt64, wubiRecordIndex: UInt32?,
-                 wubiHint: InputCode?) {
+                 wubiHint: InputCode?, syllableBoundaries: UInt32) {
         self.text = text
         self.weight = weight
         self.wubiRecordIndex = wubiRecordIndex
         self.wubiHint = wubiHint
+        self.syllableBoundaries = syllableBoundaries
     }
 
     fileprivate static func decoded(text: String?, weight: UInt64,
-                                    wubiRecordIndex: UInt32?, wubiHint: InputCode?)
+                                    wubiRecordIndex: UInt32?, wubiHint: InputCode?,
+                                    syllableBoundaries: UInt32)
         -> PinyinDictionaryCandidate {
         PinyinDictionaryCandidate(text: text, weight: weight,
-                                  wubiRecordIndex: wubiRecordIndex, wubiHint: wubiHint)
+                                  wubiRecordIndex: wubiRecordIndex, wubiHint: wubiHint,
+                                  syllableBoundaries: syllableBoundaries)
     }
 }
 
@@ -114,6 +166,7 @@ struct DecodedPinyinDictionaryV1: Equatable, Sendable {
 
 enum PinyinDictionaryFormatV1 {
     private static let magic = Data("MWPY".utf8)
+    private static let syllableBoundaryFlag: UInt64 = 1
     private static let restartFlag: UInt8 = 1
     private static let wb86TextFlag: UInt8 = 1
     static let maximumFileByteCount = 16 * 1_024 * 1_024
@@ -192,7 +245,8 @@ enum PinyinDictionaryFormatV1 {
                 textOffset: usesWB86Text ? 0 : absoluteTextOffset,
                 textLength: usesWB86Text ? 0 : textLength,
                 wubiRecordIndex: candidate.wubiRecordIndex,
-                wubiHint: candidate.wubiHint
+                wubiHint: candidate.wubiHint,
+                syllableBoundaries: candidate.syllableBoundaries
             ))
             textBlob.append(embeddedText)
         }
@@ -234,7 +288,7 @@ enum PinyinDictionaryFormatV1 {
         image.appendLittleEndian(PinyinDictionaryHeaderV1.restartInterval)
         image.appendLittleEndian(UInt64(totalLength))
         image.appendLittleEndian(sourceIdentifier)
-        image.appendLittleEndian(UInt64(0))
+        image.appendLittleEndian(syllableBoundaryFlag)
         image.appendLittleEndian(UInt64(0))
         guard image.count == PinyinDictionaryHeaderV1.byteCount else {
             throw PinyinDictionaryFormatError.invalidHeader
@@ -267,7 +321,7 @@ enum PinyinDictionaryFormatV1 {
             image.append(UInt8(record.wubiHint?.length ?? 0))
             image.append(record.wubiRecordIndex == nil ? 0 : wb86TextFlag)
             image.appendLittleEndian(UInt16(0))
-            image.appendLittleEndian(UInt32(0))
+            image.appendLittleEndian(record.syllableBoundaries)
         }
         image.append(textBlob)
         let checksum = DictionaryChecksum.fnv1a64(
@@ -317,7 +371,8 @@ enum PinyinDictionaryFormatV1 {
     /// The returned metadata is small and immutable; query code keeps using the mapped bytes.
     static func validateMappedImage(_ image: Data, expectedWB86BuildIdentifier: UInt64,
                                     wb86RecordCount: UInt32) throws
-        -> (header: PinyinDictionaryHeaderV1, bucketRanges: [PinyinBucketRange]) {
+        -> (header: PinyinDictionaryHeaderV1, bucketRanges: [PinyinBucketRange],
+            boundaryIndex: PinyinBoundaryIndex) {
         guard image.count <= maximumFileByteCount else {
             throw PinyinDictionaryFormatError.invalidBounds
         }
@@ -398,9 +453,9 @@ enum PinyinDictionaryFormatV1 {
             throw PinyinDictionaryFormatError.invalidBucketRanges
         }
 
-        try validateMappedCandidates(image, header: header,
-                                     wb86RecordCount: wb86RecordCount)
-        return (header, ranges)
+        let boundaryIndex = try validateMappedCandidates(image, header: header,
+                                                        wb86RecordCount: wb86RecordCount)
+        return (header, ranges, boundaryIndex)
     }
 
     static func replaceChecksum(in image: inout Data) {
@@ -446,7 +501,7 @@ enum PinyinDictionaryFormatV1 {
         let restartInterval: UInt16 = try read(image, at: 62)
         let totalLength: UInt64 = try read(image, at: 64)
         let sourceIdentifier: UInt64 = try read(image, at: 72)
-        let reserved1: UInt64 = try read(image, at: 80)
+        let features: UInt64 = try read(image, at: 80)
         let reserved2: UInt64 = try read(image, at: 88)
 
         guard headerSize == PinyinDictionaryHeaderV1.byteCount,
@@ -454,7 +509,7 @@ enum PinyinDictionaryFormatV1 {
               checksumLength == PinyinDictionaryHeaderV1.checksumByteCount,
               restartInterval == PinyinDictionaryHeaderV1.restartInterval,
               keyCount > 0, candidateCount > 0,
-              reserved1 == 0, reserved2 == 0 else {
+              features & ~syllableBoundaryFlag == 0, reserved2 == 0 else {
             throw PinyinDictionaryFormatError.invalidHeader
         }
 
@@ -494,7 +549,8 @@ enum PinyinDictionaryFormatV1 {
             candidateRecordOffset: candidateRecordOffset, candidateCount: candidateCount,
             textOffset: textOffset, textLength: textLength,
             checksumOffset: checksumOffset, restartInterval: restartInterval,
-            totalLength: totalLength, sourceIdentifier: sourceIdentifier
+            totalLength: totalLength, sourceIdentifier: sourceIdentifier,
+            hasSyllableBoundaries: features & syllableBoundaryFlag != 0
         )
     }
 
@@ -591,8 +647,8 @@ enum PinyinDictionaryFormatV1 {
             let hintLength = Int(image[offset + 24])
             let flags = image[offset + 25]
             let reserved: UInt16 = try read(image, at: offset + 26)
-            let trailingReserved: UInt32 = try read(image, at: offset + 28)
-            guard reserved == 0, trailingReserved == 0,
+            let boundaries: UInt32 = try read(image, at: offset + 28)
+            guard reserved == 0, header.hasSyllableBoundaries || boundaries == 0,
                   flags == 0 || flags == wb86TextFlag else {
                 throw PinyinDictionaryFormatError.invalidCandidate
             }
@@ -638,21 +694,29 @@ enum PinyinDictionaryFormatV1 {
                 hint = decodedHint
             }
             decoded.append(.decoded(text: text, weight: weight,
-                                    wubiRecordIndex: wubiRecordIndex, wubiHint: hint))
+                                    wubiRecordIndex: wubiRecordIndex, wubiHint: hint,
+                                    syllableBoundaries: boundaries))
         }
         guard textCursor == Int(header.checksumOffset) else {
             throw PinyinDictionaryFormatError.invalidBounds
         }
 
-        return keyRecords.map { record in
+        return try keyRecords.map { record in
             let start = Int(record.candidateStart)
-            return Array(decoded[start..<(start + Int(record.candidateCount))])
+            let length = Int(record.prefixLength) + Int(record.suffixLength)
+            let group = decoded[start..<(start + Int(record.candidateCount))]
+            guard group.allSatisfy({
+                PinyinCandidateRecordV1.validBoundaries($0.syllableBoundaries, keyLength: length)
+            }) else { throw PinyinDictionaryFormatError.invalidCandidate }
+            return Array(group)
         }
     }
 
     private static func validateMappedCandidates(_ image: Data,
                                                  header: PinyinDictionaryHeaderV1,
-                                                 wb86RecordCount: UInt32) throws {
+                                                 wb86RecordCount: UInt32) throws
+        -> PinyinBoundaryIndex {
+        var boundaryIndex = PinyinBoundaryIndex(keyCount: Int(header.keyCount))
         var textCursor = Int(header.textOffset)
         var candidateCursor: UInt32 = 0
         for keyIndex in 0..<Int(header.keyCount) {
@@ -663,6 +727,7 @@ enum PinyinDictionaryFormatV1 {
             guard candidateStart == candidateCursor else {
                 throw PinyinDictionaryFormatError.invalidCandidate
             }
+            let length = Int(image[keyOffset]) + Int(image[keyOffset + 1])
             var previousWeight: UInt64?
             for index in Int(candidateStart)..<Int(candidateStart) + Int(candidateCount) {
                 let offset = Int(header.candidateRecordOffset)
@@ -675,11 +740,13 @@ enum PinyinDictionaryFormatV1 {
                 let hintLength = Int(image[offset + 24])
                 let flags = image[offset + 25]
                 let reserved: UInt16 = try read(image, at: offset + 26)
-                let trailingReserved: UInt32 = try read(image, at: offset + 28)
-                guard reserved == 0, trailingReserved == 0,
+                let boundaries: UInt32 = try read(image, at: offset + 28)
+                guard reserved == 0, header.hasSyllableBoundaries || boundaries == 0,
+                      PinyinCandidateRecordV1.validBoundaries(boundaries, keyLength: length),
                       flags == 0 || flags == wb86TextFlag else {
                     throw PinyinDictionaryFormatError.invalidCandidate
                 }
+                boundaryIndex.add(boundaries, forKey: keyIndex)
                 if let previousWeight, weight > previousWeight {
                     throw PinyinDictionaryFormatError.invalidOrdering
                 }
@@ -725,6 +792,7 @@ enum PinyinDictionaryFormatV1 {
               textCursor == Int(header.checksumOffset) else {
             throw PinyinDictionaryFormatError.invalidBounds
         }
+        return boundaryIndex
     }
 
     private static func validateEntries(_ entries: [PinyinDictionaryEntry]) throws {
@@ -740,7 +808,9 @@ enum PinyinDictionaryFormatV1 {
                 throw PinyinDictionaryFormatError.invalidCandidate
             }
             for candidate in entry.candidates {
-                guard let text = candidate.text, !text.isEmpty,
+                guard PinyinCandidateRecordV1.validBoundaries(candidate.syllableBoundaries,
+                                                              keyLength: key.count),
+                      let text = candidate.text, !text.isEmpty,
                       text == text.precomposedStringWithCanonicalMapping,
                       !text.unicodeScalars.contains(where: {
                           CharacterSet.controlCharacters.contains($0)

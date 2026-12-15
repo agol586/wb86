@@ -3,7 +3,7 @@
 import Carbon
 import Foundation
 
-let sourceID = "org.macwubi.inputmethod.MacWubi" as CFString
+let sourceID = "agol586.inputmethod.MacWubi" as CFString
 let filter = [kTISPropertyInputSourceID: sourceID] as CFDictionary
 guard let sources = TISCreateInputSourceList(filter, false)?.takeRetainedValue() as? [TISInputSource],
       sources.count == 1,

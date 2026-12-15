@@ -1,6 +1,7 @@
 # Release Checklist
 
-任一必需项未通过都禁止发布。命令输出不得包含用户输入正文或应用上下文。
+每个候选版本复制一份清单，逐项附上验证记录。未通过全部必需项前不得公开发布。
+记录中不得包含用户输入正文或应用上下文。参见[验证记录](Validation.md)和[签名步骤](SigningAndDistribution.md)。
 
 ## 构建与平台
 
@@ -26,12 +27,12 @@
 
 ## 交互支持边界、兼容性与性能
 
-- [x] README、用户指南和规格明确标记 VoiceOver、旁白实用工具、Accessibility Inspector
+- [ ] README、用户指南和规格明确标记 VoiceOver、旁白实用工具、Accessibility Inspector
   及屏幕阅读器专用朗读、焦点、选择和设置导航不受支持；源码边界测试确认无专用实现。
 - [ ] 普通鼠标/键盘操作、深浅色、高对比度、减少动态效果、缩放和多显示器通过。
-- [x] Release 查询报告的全部样本 `< 2 ms`，并记录硬件、OS、Xcode、配置、语料、热身和百分位。
-- [x] `Scripts/measure-memory.sh /绝对路径/MacWubi.app` 在正常输入稳态下报告 physical footprint `< 15 MiB`。
-- [x] `Scripts/run-long-stress.sh /绝对路径/MacWubi.app 1000000` 完成 30 个逻辑输入日、至少
+- [ ] Release 查询报告的全部样本 `< 2 ms`，并记录硬件、OS、Xcode、配置、语料、热身和百分位。
+- [ ] `Scripts/measure-memory.sh /绝对路径/MacWubi.app` 在正常输入稳态下报告 physical footprint `< 15 MiB`。
+- [ ] `Scripts/run-long-stress.sh /绝对路径/MacWubi.app 1000000` 完成 30 个逻辑输入日、至少
   100 万实际提交汉字、多会话设置 churn、混输、调频和翻页，且无持续内存或延迟趋势。
 - [ ] Apple Silicon 实机 macOS 13 与当前支持 macOS 的完整 quickstart、七类应用和隐私矩阵通过。
 

@@ -177,6 +177,7 @@ final class SettingsWindowController: NSWindowController, NSToolbarDelegate, NST
     private var pageSizeStepper: NSStepper?
     private var layoutPopup: NSPopUpButton?
     private var fontScaleSlider: NSSlider?
+    private weak var apostropheHint: NSTextField?
     private weak var pageSizeValueLabel: NSTextField?
     private weak var fontScaleValueLabel: NSTextField?
     private weak var appearancePreviewView: CandidatePreviewView?
@@ -732,6 +733,11 @@ final class SettingsWindowController: NSWindowController, NSToolbarDelegate, NST
                                   width: 260, height: 26)
             view.addSubview(button)
         }
+        let hint = identifiedLabel("", identifier: "单引号说明",
+                                   font: .systemFont(ofSize: 12), color: .secondaryLabelColor)
+        hint.frame = NSRect(x: 332, y: 25, width: 276, height: 20)
+        view.addSubview(hint)
+        apostropheHint = hint
     }
 
     private func addKeyControls(to view: NSView) {
@@ -795,6 +801,11 @@ final class SettingsWindowController: NSWindowController, NSToolbarDelegate, NST
                                   width: 260, height: 26)
             view.addSubview(button)
         }
+        let hint = identifiedLabel("- 上一页，= 或 + 下一页，到边界时停留",
+                                   identifier: "翻页按键说明",
+                                   font: .systemFont(ofSize: 12), color: .secondaryLabelColor)
+        hint.frame = NSRect(x: 332, y: 25, width: 276, height: 20)
+        view.addSubview(hint)
     }
 
     private func register(_ control: NSControl, label: String) {
@@ -980,6 +991,13 @@ final class SettingsWindowController: NSWindowController, NSToolbarDelegate, NST
     }
 
     private func refreshDraftState(publishesMessage: Bool = true) {
+        if draftSettings.candidate2And3ShortcutsEnabled {
+            apostropheHint?.stringValue = "分号选第二项，单引号选第三项，暂停分音"
+        } else if draftSettings.mixedPinyinEnabled {
+            apostropheHint?.stringValue = "用单引号分隔拼音，如 xi'an（西安）"
+        } else {
+            apostropheHint?.stringValue = "开启混合输入后可用单引号分隔拼音"
+        }
         let isDirty = hasUnsavedChanges && !isReadOnly
         saveButton?.isEnabled = isDirty
         cancelButton?.isEnabled = isDirty

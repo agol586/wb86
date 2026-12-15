@@ -1,41 +1,35 @@
-# Settings Experience Validation and Traceability
+# Settings validation and traceability
 
-This document records the implementation state of `specs/002-settings-experience/spec.md`. A `PASS`
-means the requirement has fresh deterministic automated evidence. `PARTIAL` or `DEFERRED` is a release
-gate and must not be inferred as passed from fixtures.
+## Build history
+
+[1.5.5 (17)](../specs/002-settings-experience/evidence/t119-distribution.md) passed 299 test executions (289 unique cases),
+dictionary fixture checks, the monthly stress test and local signature and privacy checks.
+The notarized ZIP passed Gatekeeper before and after extraction. The full Release lookup
+benchmark, physical test matrix and user studies remain open.
+See [Pinyin and paging regressions](../specs/002-settings-experience/evidence/t117-pinyin-paging.md)
+and [earlier release evidence](../specs/002-settings-experience/evidence/).
+
+The [post-archive fixes](../specs/002-settings-experience/evidence/t121-layout-project.md)
+remove 10 duplicate executions and add one layout regression. All 290 distinct cases passed.
+These changes are included in build 18. The earlier build 17 ZIP predates both fixes.
 
 ## Canonical validation
 
-```bash
+Run from the repository root. See [signing and distribution](SigningAndDistribution.md)
+for the Developer ID and notarization steps.
+
+```sh
 Scripts/test.sh
 Scripts/build-release.sh
-Scripts/verify-release.sh /absolute/path/to/MacWubi.app
-Scripts/privacy-audit.sh /absolute/path/to/MacWubi.app
-Scripts/measure-memory.sh /absolute/path/to/MacWubi.app
-Scripts/run-long-stress.sh /absolute/path/to/MacWubi.app 1000000
+app="$PWD/.build/xcode/Build/Products/Release/MacWubi.app"
+Scripts/verify-release.sh "$app"
+Scripts/privacy-audit.sh "$app"
+Scripts/measure-memory.sh "$app"
+Scripts/run-long-stress.sh "$app" 1000000
 ```
 
-The 2026-09-11 v1.5.3 release run passed 273/273 main XCTest cases and 10/10 Release XCTest cases,
-the deterministic dictionary fixture, signed arm64 Release verification, static and running-process privacy
-audits, archive round-trip verification, and atomic local upgrade. The installed bundle reports 1.5.3 (15),
-matches the verified executable byte for byte, and is the single selected MacWubi input source. After refreshing
-the installed input-method process and TextEdit session, the unmatched `aaac` code displayed its raw candidate
-in the real client. Exact evidence is recorded in
-`specs/002-settings-experience/evidence/v1.5.3-release.md`.
-
-The 2026-09-01 v1.5.1 hotfix run passed 270/270 main XCTest cases and 10/10 Release XCTest cases,
-the deterministic dictionary fixture, signed arm64 Release verification, the static privacy audit, archive
-round-trip verification, atomic local upgrade, and installed TextEdit checks for both `wqvb` and the repaired
-`z` mixed-Pinyin path. Exact evidence is recorded in
-`specs/002-settings-experience/evidence/v1.5.1-release.md`.
-
-The 2026-09-01 v1.5 local-release run passed 268/268 main XCTest cases and 10/10 Release XCTest cases
-(278/278 total) plus deterministic dictionary compilation. The strict full-feature lookup contract
-remained below 2 ms; the exact environment, commands and release-candidate hashes are recorded in
-`specs/002-settings-experience/evidence/v1.5-release.md`.
-The prior development-signed native arm64 Release build, release verification, privacy audit and 15 MiB
-steady-footprint evidence remain in `specs/002-settings-experience/evidence/`; the 30-logical-day,
-one-million-committed-character verdict is in `evidence/monthly-volume-stress.md`.
+The tables track evidence for [feature 002](../specs/002-settings-experience/spec.md).
+PASS applies only to the listed checks. Earlier measurements describe the builds tested at the time.
 
 ## Functional requirements
 
@@ -70,8 +64,8 @@ one-million-committed-character verdict is in `evidence/monthly-volume-stress.md
 | FR-027 | PASS | Migration, snapshot, domain and client failure-recovery suites |
 | FR-028 | PASS | Diagnostics redaction, source/binary privacy audit and private permissions |
 | FR-029 | PASS | Thin arm64, no package/foreign runtime, empty-entitlement release contracts |
-| FR-030 | PASS | T054 every-sample lookup, T055 footprint and T056 30-day/1,000,000-character stability gates pass |
-| FR-031 | PASS | 264-test main suite covers defaults, validation, migration, recovery, sessions and input states |
+| FR-030 | PARTIAL | Footprint and 30-day stability passed. Release lookup validation pending for 1.5.5 |
+| FR-031 | PASS | Main suite covers defaults, validation, migration, recovery, sessions and input states |
 | FR-032 | PASS | Documentation boundary plus `UnsupportedAssistiveTechnologyTests`; no specialized screen-reader source remains |
 | FR-040 | PASS | Rime extended A–J/compatibility boundaries, default `wqvb` filtering, setting persistence and UI tests |
 
@@ -81,27 +75,22 @@ one-million-committed-character verdict is in `evidence/monthly-volume-stress.md
 |---|---|---|
 | SC-001 | PASS automated | Complete settings integration and input-event matrices; at most one commit per event |
 | SC-002 | DEFERRED | Timed target-user usability study has not been executed |
-| SC-003 | PASS automated | Exact modifiers, all paging groups, idle/boundary pass-through; T027 physical regression remains |
+| SC-003 | PASS automated | Exact modifiers, all paging groups, idle pass-through and boundary consumption; T027 physical regression remains |
 | SC-004 | PASS | Four/fifth-code zero/one/many/stale/double-commit matrices |
 | SC-005 | PASS | Pinned offline corpus, Wubi-first merge and display-text dedupe |
 | SC-006 | PASS automated | Restart reconstruction, v1 upgrade, future/corrupt/interruption recovery |
 | SC-007 | PASS | Concurrent sessions freeze one immutable generation through each composition |
 | SC-008 | PASS | UserLexicon/Learning bytes and generations unchanged for every restore path |
 | SC-009 | PASS automated | Ordinary keyboard focus, visible errors, candidate mouse/keyboard selection and screen layout pass; physical matrix remains a release gate |
-| SC-010 | PASS | Every lookup sample `<2 ms`; normal footprint 8,258,208 bytes; T056 peak 8,487,584 bytes with no sustained drift after 1,000,000 committed characters |
+| SC-010 | PARTIAL | 1.5.5 footprint 9,061,096 bytes, peak 9,290,472 bytes across 1,000,000 characters. Release lookup timing pending |
 | SC-011 | PASS | Zero network capability/connections/APIs and content-free diagnostics/persistence audit |
-| SC-012 | PASS automated | 264/264 main and 9/9 Release tests plus deterministic resources, privacy and release contracts |
+| SC-012 | PASS automated | 280/280 main and 10/10 release tests plus deterministic resources, privacy and release contracts |
 | SC-013 | PASS | README, user guide, specs and release checklist explicitly mark screen-reader-specific functionality unsupported |
 | SC-019 | PASS | `wqvb` defaults to `你好`/`您好`; enabling extended characters restores `𠛈` as candidate 3 |
 
-## Release blockers not hidden by automation
+## Remaining checks
 
-- T027: physical InputMethodKit marked-text click/candidate/focus/source-switch regression was explicitly
-  deferred and remains open.
-- Developer ID Application signing, secure timestamp, notarization, staple and Gatekeeper are final-release
-  operations and were intentionally deferred.
-- macOS 13/current-supported-OS physical matrices, the target-user usability study and the broader product
-  replacement studies remain release validation rather than unimplemented settings behavior.
-
-No validation artifact may contain raw keys, composition/candidate/committed text, client identity, document
-context, user paths or a reconstructable input timeline.
+- T027 covers marked-text clicks, candidate selection, focus and input-source changes in real clients.
+- Complete the [hardware matrix](ReleaseMatrix.md), timed usability study and 30-day replacement study.
+- Use the [release checklist](ReleaseChecklist.md) for the final candidate. Keep input, client identity,
+  document context, user paths and reconstructable input timelines out of validation artifacts.

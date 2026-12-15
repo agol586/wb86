@@ -65,6 +65,8 @@ final class LookupPerformanceTests: XCTestCase {
         let wubiCode = try XCTUnwrap(InputCode("wqvb"))
         let prefix = try XCTUnwrap(CompositionKeySequence("nih"))
         let predictivePrefix = try XCTUnwrap(CompositionKeySequence("shenm"))
+        let separatedPrefix = try XCTUnwrap(CompositionKeySequence("xi'a"))
+        let separated = try XCTUnwrap(CompositionKeySequence("xi'an"))
         let exact = try XCTUnwrap(CompositionKeySequence("nihao"))
         let wubiAssociation = try XCTUnwrap(CompositionKeySequence("sm"))
         let largestWubiAssociationRange = try XCTUnwrap(CompositionKeySequence("kh"))
@@ -122,6 +124,23 @@ final class LookupPerformanceTests: XCTestCase {
                 XCTAssertEqual(result.pinyinState, .viablePrefix)
                 XCTAssertEqual(result.page.items.first?.text, "什麼")
             },
+            Sample(name: "pinyin-separated-prefix") {
+                let result = try coordinator.page(
+                    for: separatedPrefix, pageIndex: 0, policy: allEnabledPolicy,
+                    mode: allEnabled.defaultMode, mixedPinyinEnabled: true,
+                    scriptConverter: converter
+                )
+                XCTAssertEqual(result.pinyinState, .viablePrefix)
+                XCTAssertTrue(result.page.items.contains { $0.text == "西安" })
+            },
+            Sample(name: "pinyin-separated") {
+                let result = try coordinator.page(
+                    for: separated, pageIndex: 0, policy: allEnabledPolicy,
+                    mode: allEnabled.defaultMode, mixedPinyinEnabled: true,
+                    scriptConverter: converter
+                )
+                XCTAssertEqual(result.page.items.first?.text, "西安")
+            },
             Sample(name: "pinyin-exact") {
                 let result = try coordinator.page(
                     for: exact, pageIndex: 0, policy: allEnabledPolicy,
@@ -163,14 +182,26 @@ final class LookupPerformanceTests: XCTestCase {
         var maxima = [String: UInt64]()
         for sample in samples {
             for _ in 0..<warmUpIterations { try sample.operation() }
+            var timings = [UInt64]()
+            timings.reserveCapacity(measuredIterations)
             for iteration in 0..<measuredIterations {
                 let start = DispatchTime.now().uptimeNanoseconds
                 try sample.operation()
                 let elapsed = DispatchTime.now().uptimeNanoseconds - start
-                maxima[sample.name] = max(maxima[sample.name] ?? 0, elapsed)
+                timings.append(elapsed)
                 XCTAssertLessThan(elapsed, 2_000_000,
                                   "\(sample.name) sample \(iteration) exceeded 2 ms")
             }
+            timings.sort()
+            let maximum = try XCTUnwrap(timings.last)
+            maxima[sample.name] = maximum
+            func percentile(_ percent: Int) -> UInt64 {
+                // Nearest rank, consistent with ReleaseLookupReport.
+                timings[(timings.count * percent - 1) / 100]
+            }
+            print("MACWUBI_LOOKUP_NS group=\(sample.name) warmup=\(warmUpIterations) "
+                  + "samples=\(timings.count) p50=\(percentile(50)) p95=\(percentile(95)) "
+                  + "p99=\(percentile(99)) max=\(maximum)")
         }
         print("MACWUBI_FULL_FEATURE_LOOKUP_MAXIMA " + maxima.keys.sorted().map {
             "\($0)=\(maxima[$0]!)ns"

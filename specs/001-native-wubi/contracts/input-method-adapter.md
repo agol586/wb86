@@ -5,10 +5,10 @@
 发布 bundle 必须：
 
 - 以后台应用运行；
-- bundle identifier 必须包含完整 `.inputmethod.` 段；当前稳定值为
-  `org.macwubi.inputmethod.MacWubi`；
-- 声明唯一且稳定的 `InputMethodConnectionName`；当前值固定为
-  `org.macwubi.inputmethod.MacWubi_Connection`，与 Apple 的 Swift IMK 样例一致；
+- bundle identifier 必须包含完整 `.inputmethod.` 段。1.5.5 使用
+  `agol586.inputmethod.MacWubi`，TISInputSourceID 与 bundle identifier 相同；
+- 声明唯一且稳定的 `InputMethodConnectionName`，按 `$(PRODUCT_BUNDLE_IDENTIFIER)_Connection`
+  生成，当前值为 `agol586.inputmethod.MacWubi_Connection`；
 - 将 `InputMethodServerControllerClass` 指向输入控制器；
 - 声明稳定的 `TISInputSourceID` 和 BCP 47 目标语言；首个版本必须作为单一、直接可选的
   系统输入源，不声明 `ComponentInputModeDict`；产品内模式由会话状态机管理；

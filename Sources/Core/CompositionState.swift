@@ -46,7 +46,12 @@ struct CompositionState: Equatable, Sendable {
         guard pageIndex == candidates.pageIndex else {
             throw CompositionValidationError.pageIndexMismatch
         }
-        guard candidates.items.allSatisfy({ $0.queryKey.normalizedCode == sequence.letters }) else {
+        guard candidates.items.allSatisfy({ candidate in
+            let key = candidate.queryKey
+            if key.kind == .directInput { return key.normalizedCode == sequence.markedText }
+            return key.normalizedCode == sequence.letters
+                && (key.kind == .pinyin || sequence.syllableBoundaries == 0)
+        }) else {
             throw CompositionValidationError.candidateCodeMismatch
         }
         if candidates.items.isEmpty {

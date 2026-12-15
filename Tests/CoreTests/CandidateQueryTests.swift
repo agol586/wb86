@@ -316,6 +316,27 @@ final class CandidateQueryTests: XCTestCase {
         )
     }
 
+    func testBoundaryIndexRespectsBucketEndsAndWordBoundaries() {
+        var index = PinyinBoundaryIndex(keyCount: 130)
+        let mask: UInt32 = 1 << 31
+        for key in [0, 63, 64, 129] { index.add(mask, forKey: key) }
+        XCTAssertEqual(index.nextKey(in: 1..<65, requiring: mask), 63)
+        XCTAssertEqual(index.nextKey(in: 64..<65, requiring: mask), 64)
+        XCTAssertNil(index.nextKey(in: 65..<129, requiring: mask))
+        XCTAssertEqual(index.nextKey(in: 65..<130, requiring: mask), 129)
+        XCTAssertNil(index.nextKey(in: 129..<129, requiring: mask))
+        XCTAssertNil(index.nextKey(in: 0..<130, requiring: mask | 2))
+    }
+
+    func testPredictionBudgetCountsOnlyKeysWithAllBreaksOnOneCandidate() throws {
+        let index = try pinyinIndex()
+        let prefix = try XCTUnwrap(CompositionKeySequence("s'he'n"))
+        XCTAssertTrue(index.prefixExists(prefix))
+        XCTAssertFalse(index.prefixExists(try XCTUnwrap(CompositionKeySequence("s'he'nme"))))
+        let predicted = try index.predictions(for: prefix, maximumKeyCount: 1)
+        XCTAssertEqual(predicted.map(\.text), ["生命"])
+    }
+
     func testPinyinExactCandidatesDoNotMixPrefixPredictions() throws {
         let index = try pinyinIndex()
         let coordinator = PersonalizationCoordinator(index: nil, pinyinIndex: index,
@@ -466,14 +487,14 @@ final class CandidateQueryTests: XCTestCase {
                 PinyinDictionaryEntry(
                     key: "shenme",
                     candidates: [
-                        PinyinDictionaryCandidate(text: "什么", weight: 300),
-                        PinyinDictionaryCandidate(text: "重复", weight: 100)
+                        PinyinDictionaryCandidate(text: "什么", weight: 300, syllableBoundaries: 2),
+                        PinyinDictionaryCandidate(text: "重复", weight: 100, syllableBoundaries: 8)
                     ]
                 ),
                 PinyinDictionaryEntry(
                     key: "shenming",
                     candidates: [
-                        PinyinDictionaryCandidate(text: "生命", weight: 200),
+                        PinyinDictionaryCandidate(text: "生命", weight: 200, syllableBoundaries: 10),
                         PinyinDictionaryCandidate(text: "重复", weight: 50)
                     ]
                 ),

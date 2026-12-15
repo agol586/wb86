@@ -73,3 +73,10 @@ On 2026-08-01 the pinned YAML was normalized once and compiled twice with the Re
 Both images and manifests were byte-identical to each other and to `Sources/Resources/wb86.bin` and
 `wb86.manifest.json`. The application resource copy also contains the exact upstream `LICENSE`, `AUTHORS`
 and `wubi86.dict.yaml`. T106 is invalidated by any resource or compiler change until this check is repeated.
+
+## Local Pinyin dictionary
+
+The local Pinyin dictionary uses the [pinned Apache-2.0 source, authors and license](../Sources/Resources/ThirdParty/rime-pinyin-simp/SOURCE.md).
+The Swift compiler now preserves syllable boundaries from that source in each compiled candidate.
+See the [resource build instructions](../Sources/Resources/README.md) for the normalization, feature flag,
+image checksum and reproducible build. This change leaves the WB86 source and binary untouched.

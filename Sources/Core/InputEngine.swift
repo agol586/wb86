@@ -214,12 +214,12 @@ final class InputEngine {
     }
 
     private func processLetter(_ rawLetter: String) -> InputProcessingResult {
-        let existing = state.composition?.sequence.letters ?? ""
+        let existing = state.composition?.sequence.markedText ?? ""
         guard existing.utf8.count < CompositionKeySequence.maximumLength,
               let sequence = CompositionKeySequence(existing + rawLetter) else {
             return recoverFromError()
         }
-        if existing.utf8.count == 4 {
+        if existing.utf8.count == 4, sequence.syllableBoundaries == 0 {
             let previousIsRawFallback = state.composition?.candidates.items.first?
                 .queryKey.kind == .directInput
             if mixedPinyinEnabled, sequencePolicyQuery != nil {
@@ -288,7 +288,7 @@ final class InputEngine {
                 }
             }
             if !committedPreviousCandidate {
-                actions.append(.commitText(previous.sequence.letters))
+                actions.append(.commitText(previous.sequence.markedText))
             }
             actions.append(.setMarkedText(nextSequence.letters))
             state = nextState
@@ -306,10 +306,18 @@ final class InputEngine {
 
     private func processText(_ text: String) -> InputProcessingResult {
         if let composition = state.composition {
+            if text == "'", mixedPinyinEnabled, sequencePolicyQuery != nil {
+                let raw = composition.sequence.markedText
+                guard let separated = CompositionKeySequence(raw + "'") else {
+                    // Repeated separators and separators at the input limit are inert.
+                    return result(state: state, consumed: true)
+                }
+                return queryAndCompose(sequence: separated, pageIndex: 0)
+            }
             if text == "\r" || text == "\n" {
                 state = .idle
                 return result(state: .idle,
-                              clientAction: .commitText(composition.sequence.letters),
+                              clientAction: .commitText(composition.sequence.markedText),
                               candidateAction: .hide,
                               consumed: true)
             }
@@ -340,7 +348,7 @@ final class InputEngine {
         guard let composition = state.composition else { return (.none, .none) }
         state = .idle
         let clientAction: ClientTextAction = commitRawComposition
-            ? .commitText(composition.sequence.letters)
+            ? .commitText(composition.sequence.markedText)
             : .clearMarkedText
         return (clientAction, .hide)
     }
@@ -468,7 +476,8 @@ final class InputEngine {
         }
         if (delta < 0 && !composition.candidates.hasPrevious)
             || (delta > 0 && !composition.candidates.hasNext) {
-            return result(state: state, consumed: false)
+            // Passing this event to the client could replace its marked text behind our back.
+            return result(state: state, consumed: !composition.candidates.items.isEmpty)
         }
         return queryAndCompose(sequence: composition.sequence,
                                pageIndex: composition.pageIndex + delta)
@@ -478,12 +487,12 @@ final class InputEngine {
         guard let composition = state.composition else {
             return result(state: state, consumed: false)
         }
-        if composition.sequence.length == 1 {
+        if composition.sequence.markedText.utf8.count == 1 {
             state = .idle
             return result(state: .idle, clientAction: .clearMarkedText,
                           candidateAction: .hide, consumed: true)
         }
-        let shortened = String(composition.sequence.letters.dropLast())
+        let shortened = String(composition.sequence.markedText.dropLast())
         guard let sequence = CompositionKeySequence(shortened) else { return recoverFromError() }
         return queryAndCompose(sequence: sequence, pageIndex: 0)
     }
@@ -517,7 +526,7 @@ final class InputEngine {
             }
             return result(
                 state: next,
-                clientAction: .setMarkedText(sequence.letters),
+                clientAction: .setMarkedText(sequence.markedText),
                 candidateAction: page.items.isEmpty ? .hide : .show(page),
                 consumed: true
             )
@@ -531,11 +540,11 @@ final class InputEngine {
         guard page.pageIndex == 0, page.totalCount == 0, page.items.isEmpty else {
             return page
         }
-        guard let queryKey = CandidateQueryKey(kind: .directInput, code: sequence.letters) else {
+        guard let queryKey = CandidateQueryKey(kind: .directInput, code: sequence.markedText) else {
             throw InputEngineQueryError.invalidSequence
         }
         let candidate = try Candidate(
-            text: sequence.letters,
+            text: sequence.markedText,
             queryKey: queryKey,
             source: .directInput,
             baseRank: 0,
@@ -550,7 +559,7 @@ final class InputEngine {
                                for sequence: CompositionKeySequence) -> Bool {
         page.pageIndex == 0 && page.totalCount == 1 && page.items.count == 1
             && page.items[0].queryKey.kind == .directInput
-            && page.items[0].text == sequence.letters
+            && page.items[0].text == sequence.markedText
     }
 
     private func query(sequence: CompositionKeySequence, pageIndex: Int) throws

@@ -140,7 +140,7 @@
       <section class="section page-width" id="install">
         <div class="section-heading split-heading">
           <div><p class="eyebrow">当前发布方式</p><h2>三步开始使用。</h2></div>
-          <p>v1.5.4 已作为源码 Release 发布。正式 Developer ID 公证安装包仍在完成最终发布门禁，因此这里不会把开发签名版本包装成“一键安装”。</p>
+          <p>以下步骤适用于稳定版 v1.5.4 源码。试用 v1.5.5 请查看 <a href="https://github.com/agol586/wb86/releases/tag/v1.5.5">预发布版与安装说明</a>。</p>
         </div>
         <ol class="install-steps">
           <li><span>1</span><div><h3>获取源码</h3><p>从 v1.5.4 Release 下载源码归档，或克隆仓库并检出 <code>v1.5.4</code> 标签。</p></div></li>
@@ -149,7 +149,7 @@
         </ol>
         <div class="command-card">
           <div class="command-heading"><span>终端</span><small>构建原生 arm64 Release</small></div>
-          <pre><code>git clone https://github.com/agol586/wb86.git
+          <pre><code>git clone --branch v1.5.4 https://github.com/agol586/wb86.git
 cd wb86
 Scripts/build-release.sh</code></pre>
           <div class="command-actions">
@@ -163,7 +163,7 @@ Scripts/build-release.sh</code></pre>
       <section class="faq section page-width" id="faq">
         <div class="faq-heading"><p class="eyebrow">常见问题</p><h2>开始之前，先说清楚。</h2></div>
         <div class="faq-list">
-          <details><summary>可以直接下载安装吗？<span aria-hidden="true">＋</span></summary><p>v1.5.4 Release 提供源码归档。Developer ID 公证与 Gatekeeper 最终证据仍在完成，因此目前仍需使用 Xcode 构建并签名。</p></details>
+          <details><summary>可以直接下载安装吗？<span aria-hidden="true">＋</span></summary><p>v1.5.5 预发布版提供 Apple Silicon 公证 ZIP，解压后按发布说明安装即可。稳定版 v1.5.4 提供源码，需要 Xcode 构建并签名。</p></details>
           <details><summary>忘记五笔编码时怎么办？<span aria-hidden="true">＋</span></summary><p>默认开启五笔拼音混输。直接输入全拼即可继续找字，五笔候选仍然排在前面；也可以在设置中关闭混输。</p></details>
           <details><summary>输入内容会上传吗？<span aria-hidden="true">＋</span></summary><p>不会。产品不具备网络客户端或服务端 entitlement，候选查询、学习和用户词库全部在本机完成。</p></details>
           <details><summary>支持哪些 Mac？<span aria-hidden="true">＋</span></summary><p>支持 Apple Silicon 与 macOS 13 或更高版本。Intel Mac、Rosetta、五笔 98/新世纪、双拼和云候选不在支持范围。</p></details>

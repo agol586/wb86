@@ -131,15 +131,35 @@ final class InputControllerCommandProcessor {
 final class InputControllerTextProcessor {
     func handle(_ text: String, session: InputControllerSession,
                 resolveClient: () -> InputClientProxy?) -> Bool {
-        let handlesDirectInput = session.state.directInput != nil
-        let handlesCompositionReturn = session.state.composition != nil
-            && (text == "\r" || text == "\n")
-        guard handlesDirectInput || handlesCompositionReturn else { return false }
+        let event: InputEvent
+        if session.state.directInput != nil {
+            event = .text(text)
+        } else {
+            guard session.state.composition != nil else { return false }
+            let settings = session.settings
+            switch text {
+            case "\r", "\n":
+                event = .text(text)
+            case ";", "'":
+                if settings.candidate2And3ShortcutsEnabled,
+                   let selection = InputEventMapper.candidateShortcut(for: text) {
+                    event = selection
+                } else {
+                    guard text == "'", settings.mixedPinyinEnabled else { return false }
+                    event = .text(text)
+                }
+            case "-", "=", "+":
+                guard settings.keyBindings.pageKeyGroups.contains(.minusEquals) else { return false }
+                event = text == "-" ? .pagePrevious : .pageNext
+            default:
+                return false
+            }
+        }
         guard let client = resolveClient() else {
             session.resetWithoutClient()
             return true
         }
-        return session.handle(.text(text), client: client)
+        return session.handle(event, client: client)
     }
 }
 

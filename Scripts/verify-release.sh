@@ -26,13 +26,17 @@ file_description="$(file -b "$executable")"
 
 plutil -lint "$info_plist"
 bundle_identifier="$(plutil -extract CFBundleIdentifier raw -o - "$info_plist")"
-[[ "$bundle_identifier" == "org.macwubi.inputmethod.MacWubi" ]]
 [[ "$bundle_identifier" == *'.inputmethod.'* ]] || {
-  echo "bundle identifier must contain the InputMethodKit-required .inputmethod. segment" >&2
+  echo "MacWubi discovery check failed: bundle identifier must contain .inputmethod." >&2
   exit 65
 }
+[[ "$bundle_identifier" == "agol586.inputmethod.MacWubi" ]] || {
+  echo "bundle identifier has not passed MacWubi release validation" >&2
+  exit 65
+}
+[[ "$(plutil -extract TISInputSourceID raw -o - "$info_plist")" == "$bundle_identifier" ]]
 [[ "$(plutil -extract InputMethodConnectionName raw -o - "$info_plist")" == \
-  "org.macwubi.inputmethod.MacWubi_Connection" ]]
+  "${bundle_identifier}_Connection" ]]
 [[ -n "$(plutil -extract InputMethodServerControllerClass raw -o - "$info_plist")" ]]
 [[ "$(plutil -extract LSUIElement raw -o - "$info_plist")" == "true" ]] || {
   echo "input method must be an LSUIElement agent so its settings window can appear" >&2
@@ -55,12 +59,16 @@ if [[ "${MACWUBI_REQUIRE_DISTRIBUTION:-0}" == "1" ]]; then
     echo "distribution verification requires Developer ID Application" >&2
     exit 65
   }
+  grep -qx 'TeamIdentifier=Y9L4G2WAGN' <<<"$codesign_details" || {
+    echo "distribution signature must belong to team Y9L4G2WAGN" >&2
+    exit 65
+  }
   grep -q '^Timestamp=' <<<"$codesign_details" || {
     echo "distribution signature requires a secure timestamp" >&2
     exit 65
   }
   xcrun stapler validate "$app_path"
-  spctl --assess --type install --verbose=4 "$app_path"
+  spctl --assess --type execute --verbose=4 "$app_path"
 fi
 entitlements_file="$(mktemp -t macwubi-entitlements)"
 trap 'rm -f "$entitlements_file"' EXIT

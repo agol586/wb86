@@ -33,3 +33,16 @@ manifest from the repository root with:
 
 Run the command twice to separate temporary outputs and require `cmp` equality for both the image and
 manifest before updating either checked-in artifact.
+
+## Syllable boundary extension
+
+The compiler keeps the pinned Apache-2.0 input and its original spacing. It indexes lowercase
+continuous keys and stores the source syllable breaks of each winning key/text pair in the
+existing 32-byte candidate record. MWPY v1 feature bit 0 at header offset 80 marks this extension.
+The little-endian UInt32 at candidate offset 28 uses bit n for a break after n letters. The loader
+rejects breaks outside the key, unknown features and nonzero masks in legacy records.
+
+The resulting 2,856,609-byte image contains 38,999 keys and 60,742 candidates. Its SHA-256 is
+`022b333d4fe062500e4aaaeec3ba451f36d6ff75898a62bcb761ffccaad83abd`.
+The upstream authors, license and source SHA-256 in [SOURCE.md](ThirdParty/rime-pinyin-simp/SOURCE.md)
+remain unchanged.

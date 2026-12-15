@@ -133,6 +133,8 @@ final class PinyinDictionaryFormatTests: XCTestCase {
 
         let pinyin = try PinyinDictionaryLoader.load(from: pinyinURL, wb86Image: wb86)
 
+        XCTAssertTrue(pinyin.header.hasSyllableBoundaries)
+        XCTAssertEqual(DictionaryChecksum.fnv1a64(pinyin.bytes), 0xf2cd_8d61_4a0b_7690)
         XCTAssertEqual(pinyin.header.keyCount, 38_999)
         XCTAssertEqual(pinyin.header.candidateCount, 60_742)
         XCTAssertEqual(pinyin.header.wb86BuildIdentifier, wb86.header.buildIdentifier)
@@ -149,6 +151,18 @@ final class PinyinDictionaryFormatTests: XCTestCase {
             Data(complete.dropLast()),
             Data(complete.prefix(Int(header.candidateRecordOffset) + 3))
         ]
+
+        var invalidBreak = complete
+        invalidBreak[Int(header.candidateRecordOffset) + 28] = 1 << 2 // end of "ni"
+        PinyinDictionaryFormatV1.replaceChecksum(in: &invalidBreak)
+        XCTAssertThrowsError(try PinyinDictionaryFormatV1.decode(
+            invalidBreak, expectedWB86BuildIdentifier: 31
+        ))
+        corruptions.append(invalidBreak)
+
+        var unknownFeature = complete
+        unknownFeature[80] |= 2
+        corruptions.append(unknownFeature)
 
         var outOfOrder = complete
         outOfOrder[Int(header.keyBlobOffset)] = UInt8(ascii: "z")

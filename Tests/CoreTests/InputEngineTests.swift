@@ -294,13 +294,39 @@ final class InputEngineTests: XCTestCase {
         XCTAssertNil(result.learningDelta)
     }
 
-    func testBoundaryPagingPassesThrough() throws {
+    func testPinyinSeparatorIsEditableAndPreservedInUnmatchedRawInput() throws {
+        let engine = InputEngine(sequencePolicyQuery: { _, index, policy, _, _ in
+            SequenceQueryResult(pinyinState: .noMatch, page: try CandidatePage(
+                items: [], pageIndex: index, pageSize: policy.pageSize, totalCount: 0
+            ))
+        })
+        var settings = InputSettings.newInstallDefault
+        settings.autoCommitFirstAtFive = true
+        engine.apply(settings: settings)
+        _ = engine.process(.letter("x"))
+        _ = engine.process(.letter("i"))
+        XCTAssertEqual(engine.process(.text("'")).clientAction, .setMarkedText("xi'"))
+        XCTAssertTrue(engine.process(.text("'")).consumed)
+        XCTAssertEqual(engine.process(.letter("a")).clientAction, .setMarkedText("xi'a"))
+        XCTAssertEqual(engine.process(.backspace).clientAction, .setMarkedText("xi'"))
+        XCTAssertEqual(engine.process(.backspace).clientAction, .setMarkedText("xi"))
+        _ = engine.process(.text("'"))
+        _ = engine.process(.letter("z"))
+        let unmatched = engine.process(.letter("z"))
+        XCTAssertEqual(unmatched.candidateAction.page?.items.first?.text, "xi'zz")
+        let raw = engine.process(.text("\r"))
+        XCTAssertEqual(raw.clientAction, .commitText("xi'zz"))
+        XCTAssertNil(raw.learningDelta)
+    }
+
+    func testSinglePageConsumesPagingWithoutChangingMarkedText() throws {
 
         let engine = InputEngine(query: query)
         _ = engine.process(.letter("w"))
         let before = engine.state
         let previous = engine.process(.pagePrevious)
-        XCTAssertFalse(previous.consumed)
+        XCTAssertTrue(previous.consumed)
+        XCTAssertTrue(engine.process(.pageNext).consumed)
         XCTAssertEqual(previous.state, before)
         XCTAssertEqual(previous.clientAction, .none)
         XCTAssertEqual(previous.candidateAction, .none)

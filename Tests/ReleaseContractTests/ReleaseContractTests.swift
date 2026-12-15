@@ -12,19 +12,19 @@ final class ReleaseContractTests: XCTestCase {
 
     func testBundleHasRequiredInputMethodMetadata() throws {
         let info = try XCTUnwrap(Bundle.main.infoDictionary)
-        XCTAssertEqual(info["CFBundleIdentifier"] as? String, "org.macwubi.inputmethod.MacWubi")
-        XCTAssertEqual(info["CFBundleShortVersionString"] as? String, "1.5.4")
-        XCTAssertEqual(info["CFBundleVersion"] as? String, "16")
+        XCTAssertEqual(info["CFBundleIdentifier"] as? String, "agol586.inputmethod.MacWubi")
+        XCTAssertEqual(info["CFBundleShortVersionString"] as? String, "1.5.5")
+        XCTAssertEqual(info["CFBundleVersion"] as? String, "18")
         XCTAssertEqual(info["LSUIElement"] as? Bool, true)
         XCTAssertNil(info["LSBackgroundOnly"],
                      "an input method that owns a settings window cannot be background-only")
         XCTAssertEqual(
             info["InputMethodConnectionName"] as? String,
-            "org.macwubi.inputmethod.MacWubi_Connection"
+            "agol586.inputmethod.MacWubi_Connection"
         )
         XCTAssertFalse((info["InputMethodServerControllerClass"] as? String ?? "").isEmpty)
         XCTAssertNotNil(info["tsInputMethodCharacterRepertoireKey"])
-        XCTAssertEqual(info["TISInputSourceID"] as? String, "org.macwubi.inputmethod.MacWubi")
+        XCTAssertEqual(info["TISInputSourceID"] as? String, "agol586.inputmethod.MacWubi")
         XCTAssertEqual(info["TISIntendedLanguage"] as? String, "zh-Hans")
         XCTAssertNil(info["ComponentInputModeDict"], "single system source must be directly selectable")
         XCTAssertNotNil(NSClassFromString("MacWubi.InputController"))

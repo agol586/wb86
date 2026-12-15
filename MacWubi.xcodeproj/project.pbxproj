@@ -28,13 +28,15 @@
 		A10000000000000000000021 /* MacWubiTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MacWubiTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A10000000000000000000022 /* MacWubiReleaseTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MacWubiReleaseTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A10000000000000000000023 /* macwubi-dictionary-compiler */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = "macwubi-dictionary-compiler"; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000024 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		A10000000000000000000025 /* AGENTS.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = AGENTS.md; sourceTree = "<group>"; };
+		A10000000000000000000026 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
 		A10000000000000000000047 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				Fixtures/README.md,
 				README.md,
 			);
 			target = A10000000000000000000011 /* MacWubiTests */;
@@ -58,14 +60,29 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		A10000000000000000000040 /* Sources/InputMethod */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Sources/InputMethod; sourceTree = "<group>"; };
-		A10000000000000000000041 /* Sources/Core */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (A10000000000000000000049 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Sources/Core; sourceTree = "<group>"; };
-		A10000000000000000000042 /* Sources/Persistence */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Sources/Persistence; sourceTree = "<group>"; };
-		A10000000000000000000043 /* Sources/ImportExport */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Sources/ImportExport; sourceTree = "<group>"; };
-		A10000000000000000000044 /* Sources/Resources */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = ("ThirdParty/rime-pinyin-simp", ); path = Sources/Resources; sourceTree = "<group>"; };
-		A10000000000000000000045 /* Tests */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (A10000000000000000000047 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Tests; sourceTree = "<group>"; };
-		A10000000000000000000046 /* Tests/ReleaseContractTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Tests/ReleaseContractTests; sourceTree = "<group>"; };
-		A10000000000000000000048 /* Sources/DictionaryCompiler */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (A1000000000000000000004A /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Sources/DictionaryCompiler; sourceTree = "<group>"; };
+		A10000000000000000000040 /* InputMethod */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = InputMethod; sourceTree = "<group>"; };
+		A10000000000000000000041 /* Core */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (A10000000000000000000049 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Core; sourceTree = "<group>"; };
+		A10000000000000000000042 /* Persistence */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Persistence; sourceTree = "<group>"; };
+		A10000000000000000000043 /* ImportExport */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = ImportExport; sourceTree = "<group>"; };
+		A10000000000000000000044 /* Resources */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = ("ThirdParty/rime-pinyin-simp", ); path = Resources; sourceTree = "<group>"; };
+		A10000000000000000000045 /* Fixtures */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (A10000000000000000000047 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Fixtures; sourceTree = "<group>"; };
+		A10000000000000000000046 /* ReleaseContractTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = ReleaseContractTests; sourceTree = "<group>"; };
+		A10000000000000000000048 /* DictionaryCompiler */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (A1000000000000000000004A /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = DictionaryCompiler; sourceTree = "<group>"; };
+		A100000000000000000000A0 /* Supporting */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Supporting; sourceTree = "<group>"; };
+		A100000000000000000000B0 /* AdapterContractTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = AdapterContractTests; sourceTree = "<group>"; };
+		A100000000000000000000B1 /* CoreTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = CoreTests; sourceTree = "<group>"; };
+		A100000000000000000000B2 /* DictionaryTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = DictionaryTests; sourceTree = "<group>"; };
+		A100000000000000000000B3 /* FailureRecoveryTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = FailureRecoveryTests; sourceTree = "<group>"; };
+		A100000000000000000000B4 /* ImportExportTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = ImportExportTests; sourceTree = "<group>"; };
+		A100000000000000000000B5 /* IntegrationTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = IntegrationTests; sourceTree = "<group>"; };
+		A100000000000000000000B6 /* MigrationTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = MigrationTests; sourceTree = "<group>"; };
+		A100000000000000000000B7 /* PerformanceTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = PerformanceTests; sourceTree = "<group>"; };
+		A100000000000000000000B8 /* PersistenceTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = PersistenceTests; sourceTree = "<group>"; };
+		A100000000000000000000B9 /* PrivacyTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = PrivacyTests; sourceTree = "<group>"; };
+		A100000000000000000000C0 /* Docs */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Docs; sourceTree = "<group>"; };
+		A100000000000000000000C1 /* Scripts */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Scripts; sourceTree = "<group>"; };
+		A100000000000000000000C2 /* specs */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = specs; sourceTree = "<group>"; };
+		A100000000000000000000C3 /* website */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = website; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -100,26 +117,18 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		7D751153301DF34E00D6379A /* Recovered References */ = {
-			isa = PBXGroup;
-			children = (
-				A10000000000000000000046 /* Tests/ReleaseContractTests */,
-			);
-			name = "Recovered References";
-			sourceTree = "<group>";
-		};
 		A10000000000000000000002 = {
 			isa = PBXGroup;
 			children = (
-				A10000000000000000000040 /* Sources/InputMethod */,
-				A10000000000000000000041 /* Sources/Core */,
-				A10000000000000000000042 /* Sources/Persistence */,
-				A10000000000000000000043 /* Sources/ImportExport */,
-				A10000000000000000000044 /* Sources/Resources */,
-				A10000000000000000000048 /* Sources/DictionaryCompiler */,
-				A10000000000000000000045 /* Tests */,
+				A10000000000000000000004 /* Sources */,
+				A10000000000000000000005 /* Tests */,
+				A100000000000000000000C0 /* Docs */,
+				A100000000000000000000C1 /* Scripts */,
+				A100000000000000000000C2 /* specs */,
+				A100000000000000000000C3 /* website */,
+				A10000000000000000000024 /* README.md */,
+				A10000000000000000000025 /* AGENTS.md */,
 				A10000000000000000000003 /* Products */,
-				7D751153301DF34E00D6379A /* Recovered References */,
 			);
 			sourceTree = "<group>";
 		};
@@ -132,6 +141,40 @@
 				A10000000000000000000023 /* macwubi-dictionary-compiler */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000004 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				A10000000000000000000041 /* Core */,
+				A10000000000000000000048 /* DictionaryCompiler */,
+				A10000000000000000000043 /* ImportExport */,
+				A10000000000000000000040 /* InputMethod */,
+				A10000000000000000000042 /* Persistence */,
+				A10000000000000000000044 /* Resources */,
+				A100000000000000000000A0 /* Supporting */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000005 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				A100000000000000000000B0 /* AdapterContractTests */,
+				A100000000000000000000B1 /* CoreTests */,
+				A100000000000000000000B2 /* DictionaryTests */,
+				A100000000000000000000B3 /* FailureRecoveryTests */,
+				A10000000000000000000045 /* Fixtures */,
+				A100000000000000000000B4 /* ImportExportTests */,
+				A100000000000000000000B5 /* IntegrationTests */,
+				A100000000000000000000B6 /* MigrationTests */,
+				A100000000000000000000B7 /* PerformanceTests */,
+				A100000000000000000000B8 /* PersistenceTests */,
+				A100000000000000000000B9 /* PrivacyTests */,
+				A10000000000000000000046 /* ReleaseContractTests */,
+				A10000000000000000000026 /* README.md */,
+			);
+			path = Tests;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -150,11 +193,11 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				A10000000000000000000040 /* Sources/InputMethod */,
-				A10000000000000000000041 /* Sources/Core */,
-				A10000000000000000000042 /* Sources/Persistence */,
-				A10000000000000000000043 /* Sources/ImportExport */,
-				A10000000000000000000044 /* Sources/Resources */,
+				A10000000000000000000040 /* InputMethod */,
+				A10000000000000000000041 /* Core */,
+				A10000000000000000000042 /* Persistence */,
+				A10000000000000000000043 /* ImportExport */,
+				A10000000000000000000044 /* Resources */,
 			);
 			name = MacWubi;
 			packageProductDependencies = (
@@ -177,8 +220,18 @@
 				A10000000000000000000033 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				A10000000000000000000045 /* Tests */,
-				A10000000000000000000048 /* Sources/DictionaryCompiler */,
+				A10000000000000000000045 /* Fixtures */,
+				A10000000000000000000048 /* DictionaryCompiler */,
+				A100000000000000000000B0 /* AdapterContractTests */,
+				A100000000000000000000B1 /* CoreTests */,
+				A100000000000000000000B2 /* DictionaryTests */,
+				A100000000000000000000B3 /* FailureRecoveryTests */,
+				A100000000000000000000B4 /* ImportExportTests */,
+				A100000000000000000000B5 /* IntegrationTests */,
+				A100000000000000000000B6 /* MigrationTests */,
+				A100000000000000000000B7 /* PerformanceTests */,
+				A100000000000000000000B8 /* PersistenceTests */,
+				A100000000000000000000B9 /* PrivacyTests */,
 			);
 			name = MacWubiTests;
 			packageProductDependencies = (
@@ -201,7 +254,7 @@
 				A10000000000000000000034 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				A10000000000000000000046 /* Tests/ReleaseContractTests */,
+				A10000000000000000000046 /* ReleaseContractTests */,
 			);
 			name = MacWubiReleaseTests;
 			packageProductDependencies = (
@@ -222,8 +275,8 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				A10000000000000000000041 /* Sources/Core */,
-				A10000000000000000000048 /* Sources/DictionaryCompiler */,
+				A10000000000000000000041 /* Core */,
+				A10000000000000000000048 /* DictionaryCompiler */,
 			);
 			name = MacWubiDictionaryCompiler;
 			packageProductDependencies = (
@@ -381,7 +434,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 18;
 				DEFINES_MODULE = YES;
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = NO;
@@ -393,9 +446,9 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 1.5.4;
+				MARKETING_VERSION = 1.5.5;
 				ONLY_ACTIVE_ARCH = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = org.macwubi.inputmethod.MacWubi;
+				PRODUCT_BUNDLE_IDENTIFIER = agol586.inputmethod.MacWubi;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 			};
@@ -406,12 +459,13 @@
 			buildSettings = {
 				ARCHS = arm64;
 				CODE_SIGN_ENTITLEMENTS = Sources/Supporting/MacWubi.entitlements;
-				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;
-				CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 18;
 				DEFINES_MODULE = YES;
+				DEVELOPMENT_TEAM = Y9L4G2WAGN;
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -421,10 +475,11 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 1.5.4;
+				MARKETING_VERSION = 1.5.5;
 				ONLY_ACTIVE_ARCH = NO;
-				PRODUCT_BUNDLE_IDENTIFIER = org.macwubi.inputmethod.MacWubi;
+				PRODUCT_BUNDLE_IDENTIFIER = agol586.inputmethod.MacWubi;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 5.0;

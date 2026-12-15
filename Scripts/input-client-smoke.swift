@@ -24,7 +24,7 @@ for _ in 0..<5 {
 }
 
 let sourceFilter = [
-    kTISPropertyInputSourceID: "org.macwubi.inputmethod.MacWubi" as CFString
+    kTISPropertyInputSourceID: "agol586.inputmethod.MacWubi" as CFString
 ] as CFDictionary
 guard let sources = TISCreateInputSourceList(sourceFilter, false)?.takeRetainedValue()
         as? [TISInputSource],

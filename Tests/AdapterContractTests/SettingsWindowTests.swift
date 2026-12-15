@@ -39,6 +39,23 @@ final class SettingsWindowTests: XCTestCase {
                       buttons.first { $0.identifier?.rawValue == "保存" }?.cell)
     }
 
+    func testCommonAndKeyPanesExplainApostropheAndPaging() throws {
+        let controller = SettingsWindowController.makeForTesting()
+        controller.loadWindow()
+        let content = try XCTUnwrap(controller.window?.contentView)
+        let tabs = try XCTUnwrap(firstView(ofType: NSTabView.self, in: content))
+        let labels = tabs.tabViewItems.compactMap(\.view).flatMap(allViews(in:))
+            .compactMap { $0 as? NSTextField }
+        let hint = try XCTUnwrap(labels.first { $0.identifier?.rawValue == "单引号说明" })
+        XCTAssertTrue(hint.stringValue.contains("xi'an"))
+        let toggle = try XCTUnwrap(controller.registeredControls.first {
+            $0.identifier?.rawValue == "分号和单引号候选快捷键"
+        } as? NSButton)
+        toggle.performClick(nil)
+        XCTAssertTrue(hint.stringValue.contains("第三"))
+        XCTAssertTrue(labels.contains { $0.stringValue.contains("+") && $0.stringValue.contains("下一页") })
+    }
+
     func testEveryPaneHasConsistentHierarchyAndAdvancedSections() throws {
         let controller = SettingsWindowController.makeForTesting()
         controller.loadWindow()

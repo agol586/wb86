@@ -1,14 +1,14 @@
 {
   "candidateCount" : 60742,
   "format" : "MWPY",
-  "imageChecksumFNV1a64" : "264a8936723d416b",
+  "imageChecksumFNV1a64" : "f2cd8d614a0b7690",
   "keyCount" : 38999,
   "licenseIdentifier" : "Apache-2.0",
   "maximumCandidatesPerKey" : 64,
   "normalization" : [
     "Unicode text normalized to NFC",
     "traditional variants normalized to product simplified text before dedupe",
-    "ASCII Pinyin lowercased and syllable spaces removed",
+    "ASCII Pinyin lowercased, syllable spaces preserved as candidate boundary bits",
     "duplicate key-text pairs retain greatest weight",
     "keys sorted by ASCII bytes; candidates by weight descending then UTF-8 bytes",
     "each key retains at most 64 candidates",

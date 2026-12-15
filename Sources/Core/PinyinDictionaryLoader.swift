@@ -9,11 +9,14 @@ enum PinyinDictionaryLoadError: Error, Equatable {
 final class PinyinDictionaryImage: @unchecked Sendable {
     let header: PinyinDictionaryHeaderV1
     let bucketRanges: [PinyinBucketRange]
+    let boundaryIndex: PinyinBoundaryIndex
     let bytes: Data
     let wb86Image: BaseDictionaryImage
 
     fileprivate init(bytes: Data, header: PinyinDictionaryHeaderV1,
-                     bucketRanges: [PinyinBucketRange], wb86Image: BaseDictionaryImage) {
+                     bucketRanges: [PinyinBucketRange], boundaryIndex: PinyinBoundaryIndex,
+                     wb86Image: BaseDictionaryImage) {
+        self.boundaryIndex = boundaryIndex
         self.bytes = bytes
         self.header = header
         self.bucketRanges = bucketRanges
@@ -35,6 +38,7 @@ enum PinyinDictionaryLoader {
                 bytes: bytes,
                 header: validated.header,
                 bucketRanges: validated.bucketRanges,
+                boundaryIndex: validated.boundaryIndex,
                 wb86Image: wb86Image
             )
         } catch {

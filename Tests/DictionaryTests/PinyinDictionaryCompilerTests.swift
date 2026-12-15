@@ -21,6 +21,9 @@ final class PinyinDictionaryCompilerTests: XCTestCase {
         let first = try compile(source, wb86Image: wubi)
         let second = try compile(source, wb86Image: wubi)
 
+        let header = try PinyinDictionaryFormatV1.decode(first.image,
+            expectedWB86BuildIdentifier: 19).header
+        XCTAssertEqual(first.image[Int(header.candidateRecordOffset) + 28], 1 << 2)
         XCTAssertEqual(first.image, second.image)
         XCTAssertEqual(first.manifest, second.manifest)
         XCTAssertEqual(first.entries.map(\.key), ["nihao", "zi"])

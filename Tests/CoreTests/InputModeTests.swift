@@ -304,6 +304,7 @@ final class InputModeTests: XCTestCase {
         let cases: [(UInt16, String, NSEvent.ModifierFlags, InputEvent)] = [
             (43, ",", [], .pagePrevious), (47, ".", [], .pageNext),
             (27, "-", [], .pagePrevious), (24, "=", [], .pageNext),
+            (24, "+", [.shift], .pageNext),
             (33, "[", [], .pagePrevious), (30, "]", [], .pageNext),
             (48, "\t", [.shift], .pagePrevious), (48, "\t", [], .pageNext),
             (126, "", [], .pagePrevious), (125, "", [], .pageNext)
@@ -325,7 +326,7 @@ final class InputModeTests: XCTestCase {
         ), .passThrough)
     }
 
-    func testPagingBoundariesAndMissingSecondThirdShortcutsRemainUnhandled() throws {
+    func testPagingBoundariesAreConsumedAndMissingOrdinalsRemainUnhandled() throws {
         let engine = InputEngine { code, pageIndex in
             let count = pageIndex == 0 ? 5 : 1
             let candidates = try (1...count).map { ordinal in
@@ -337,12 +338,12 @@ final class InputModeTests: XCTestCase {
         }
         _ = engine.process(.letter("a"))
         let firstPage = engine.state
-        XCTAssertFalse(engine.process(.pagePrevious).consumed)
+        XCTAssertTrue(engine.process(.pagePrevious).consumed)
         XCTAssertEqual(engine.state, firstPage)
 
         XCTAssertTrue(engine.process(.pageNext).consumed)
         let lastPage = engine.state
-        XCTAssertFalse(engine.process(.pageNext).consumed)
+        XCTAssertTrue(engine.process(.pageNext).consumed)
         XCTAssertEqual(engine.state, lastPage)
         XCTAssertFalse(engine.process(.select(2)).consumed)
         XCTAssertFalse(engine.process(.select(3)).consumed)

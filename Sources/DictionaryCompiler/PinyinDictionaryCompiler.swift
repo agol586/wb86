@@ -132,6 +132,7 @@ enum PinyinDictionaryCompiler {
         let key: String
         let text: String
         let weight: UInt64
+        let syllableBoundaries: UInt32
     }
 
     private struct WubiChoice {
@@ -169,7 +170,7 @@ enum PinyinDictionaryCompiler {
         }
         var normalization = [
             "Unicode text normalized to NFC",
-            "ASCII Pinyin lowercased and syllable spaces removed",
+            "ASCII Pinyin lowercased, syllable spaces preserved as candidate boundary bits",
             "duplicate key-text pairs retain greatest weight",
             "keys sorted by ASCII bytes; candidates by weight descending then UTF-8 bytes",
             "each key retains at most 64 candidates",
@@ -241,12 +242,20 @@ enum PinyinDictionaryCompiler {
                   let weight = UInt64(fields[2]) else {
                 throw PinyinDictionaryCompilerError.invalidRecord(line: lineNumber)
             }
-            let key = rawCode.lowercased().replacingOccurrences(of: " ", with: "")
+            let syllables = rawCode.lowercased().split(separator: " ")
+            let key = syllables.joined()
             guard (1...32).contains(key.utf8.count),
                   key.utf8.allSatisfy({ (0x61...0x7a).contains($0) }) else {
                 throw PinyinDictionaryCompilerError.invalidRecord(line: lineNumber)
             }
-            let record = NormalizedRecord(key: key, text: text, weight: weight)
+            var boundaries: UInt32 = 0
+            var length = 0
+            for syllable in syllables.dropLast() {
+                length += syllable.utf8.count
+                boundaries |= 1 << length
+            }
+            let record = NormalizedRecord(key: key, text: text, weight: weight,
+                                          syllableBoundaries: boundaries)
             let uniqueKey = UniqueKey(key: key, text: text)
             if let current = unique[uniqueKey], current.weight >= weight { continue }
             unique[uniqueKey] = record
@@ -271,7 +280,8 @@ enum PinyinDictionaryCompiler {
                     text: record.text,
                     weight: record.weight,
                     wubiRecordIndex: wubi?.index,
-                    wubiHint: wubi?.record.code
+                    wubiHint: wubi?.record.code,
+                    syllableBoundaries: record.syllableBoundaries
                 )
             }
             entries.append(PinyinDictionaryEntry(key: key, candidates: candidates))

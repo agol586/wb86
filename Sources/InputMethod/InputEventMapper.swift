@@ -66,12 +66,13 @@ enum InputEventMapper {
         default: break
         }
         if isComposing {
-            if candidate2And3ShortcutsEnabled, exactModeFlags.isEmpty {
-                switch event.keyCode {
-                case 41: return .select(2)
-                case 39: return .select(3)
-                default: break
-                }
+            if exactModeFlags.isEmpty, candidate2And3ShortcutsEnabled,
+               let selection = candidateShortcut(for: resolvedCharacters) {
+                return selection
+            }
+            if exactModeFlags == [.shift], event.keyCode == 24, resolvedCharacters == "+",
+               keyBindings.pageKeyGroups.contains(.minusEquals) {
+                return .pageNext
             }
             if let page = pageEvent(for: event, groups: keyBindings.pageKeyGroups,
                                     flags: exactModeFlags) {
@@ -97,6 +98,14 @@ enum InputEventMapper {
                 return .letter(characters)
             }
             return .text(characters)
+        }
+    }
+
+    static func candidateShortcut(for character: String?) -> InputEvent? {
+        switch character {
+        case ";": return .select(2)
+        case "'": return .select(3)
+        default: return nil
         }
     }
 

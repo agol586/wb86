@@ -41,8 +41,9 @@ struct PinyinDictionaryIndex: Sendable {
         let query = Array(sequence.letters.utf8)
         let range = bucketRange(for: query)
         guard range.start < range.end,
-              let index = lowerBound(for: query, in: range),
-              index < Int(range.end),
+              let start = lowerBound(for: query, in: range),
+              let index = try? nextCompatibleKey(in: start..<Int(range.end),
+                                                 requiring: sequence.syllableBoundaries),
               let key = keyBytes(at: index) else { return false }
         return key.starts(with: query)
     }
@@ -66,7 +67,12 @@ struct PinyinDictionaryIndex: Sendable {
         guard let record = keyRecord(at: index), (1...64).contains(Int(record.candidateCount))
         else { throw PinyinDictionaryQueryError.corruptImage }
 
-        let totalCount = Int(record.candidateCount)
+        // Filter before slicing so a matching phrase on a later page can become the first item.
+        let count = Int(record.candidateCount)
+        let matches: [Int]? = try sequence.syllableBoundaries == 0 ? nil : (0..<count).filter {
+            try matchesBoundaries(sequence.syllableBoundaries, at: Int(record.candidateStart) + $0)
+        }
+        let totalCount = matches?.count ?? count
         let pageStart = pageIndex.multipliedReportingOverflow(by: pageSize)
         guard !pageStart.overflow, pageStart.partialValue <= totalCount,
               pageIndex == 0 || pageStart.partialValue < totalCount else {
@@ -75,7 +81,8 @@ struct PinyinDictionaryIndex: Sendable {
         let pageEnd = min(pageStart.partialValue + pageSize, totalCount)
         var items = [PinyinLookupCandidate]()
         items.reserveCapacity(pageEnd - pageStart.partialValue)
-        for relativeIndex in pageStart.partialValue..<pageEnd {
+        for position in pageStart.partialValue..<pageEnd {
+            let relativeIndex = matches?[position] ?? position
             let absoluteIndex = Int(record.candidateStart) + relativeIndex
             guard let candidate = candidate(at: absoluteIndex, baseRank: relativeIndex) else {
                 throw PinyinDictionaryQueryError.corruptImage
@@ -124,13 +131,15 @@ struct PinyinDictionaryIndex: Sendable {
         var index = start
         while index < Int(range.end), keyCount < keyLimit,
               decodedCandidateCount < candidateLimit {
-            guard let key = keyBytes(at: index) else {
+            guard let next = try nextCompatibleKey(in: index..<Int(range.end),
+                                                   requiring: sequence.syllableBoundaries) else { break }
+            guard let key = keyBytes(at: next) else {
                 throw PinyinDictionaryQueryError.corruptImage
             }
             guard key.starts(with: query) else { break }
-            index += 1
+            index = next + 1
             guard key.count > query.count else { continue }
-            guard let record = keyRecord(at: index - 1),
+            guard let record = keyRecord(at: next),
                   (1...64).contains(Int(record.candidateCount)) else {
                 throw PinyinDictionaryQueryError.corruptImage
             }
@@ -138,6 +147,9 @@ struct PinyinDictionaryIndex: Sendable {
             for relativeIndex in 0..<Int(record.candidateCount) {
                 guard decodedCandidateCount < candidateLimit else { break }
                 let absoluteIndex = Int(record.candidateStart) + relativeIndex
+                guard try matchesBoundaries(sequence.syllableBoundaries, at: absoluteIndex) else {
+                    continue
+                }
                 guard let candidate = candidate(at: absoluteIndex,
                                                 baseRank: relativeIndex) else {
                     throw PinyinDictionaryQueryError.corruptImage
@@ -158,6 +170,31 @@ struct PinyinDictionaryIndex: Sendable {
                                   baseRank: rank,
                                   wubiHint: value.candidate.wubiHint)
         }
+    }
+
+    private func nextCompatibleKey(in range: Range<Int>, requiring mask: UInt32) throws -> Int? {
+        var start = range.lowerBound
+        while let key = image.boundaryIndex.nextKey(in: start..<range.upperBound, requiring: mask) {
+            guard mask.nonzeroBitCount > 1 else { return key }
+            // A key can have multiple pronunciations. The bitmap may combine
+            // breaks from different candidates, which must not spend the key budget.
+            guard let record = keyRecord(at: key) else { throw PinyinDictionaryQueryError.corruptImage }
+            for offset in 0..<Int(record.candidateCount) {
+                if try matchesBoundaries(mask, at: Int(record.candidateStart) + offset) { return key }
+            }
+            start = key + 1
+        }
+        return nil
+    }
+
+    private func matchesBoundaries(_ required: UInt32, at index: Int) throws -> Bool {
+        guard required != 0 else { return true }
+        let offset = Int(image.header.candidateRecordOffset)
+            + index * PinyinCandidateRecordV1.byteCount
+        guard let mask: UInt32 = try? image.bytes.readLittleEndian(at: offset + 28) else {
+            throw PinyinDictionaryQueryError.corruptImage
+        }
+        return mask & required == required
     }
 
     private func bucketRange(for query: [UInt8]) -> PinyinBucketRange {
